@@ -1,0 +1,11 @@
+{
+  "name": "web2apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Beispiel: Webseite oder Webprojekt per GitHub Actions in eine signierte Android-APK packen. Konfiguration ueber app.json + icon.png.",
+  "main": "scripts/build.mjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node server.js"
+  }
+}
