@@ -1,0 +1,117 @@
+# Web2APK - baut eine Android-APK aus diesem Webprojekt.
+#
+# Ablauf: Datei aendern (oder Formular ausfuellen) -> pushen -> Actions -> Build APK
+#         -> Run workflow -> Artifact "apk" herunterladen, entpacken, installieren.
+#
+# Formularfelder ueberschreiben .github/app.json. Leere Felder werden ignoriert.
+#   appName, appId, url, versionName, versionCode, iconUrl
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      appName:
+        description: 'App-Name (leer = .github/app.json)'
+        required: false
+        default: ''
+        type: string
+      appId:
+        description: 'Paketname, z. B. com.meine.app (leer = .github/app.json)'
+        required: false
+        default: ''
+        type: string
+      url:
+        description: 'Live-Adresse der Webseite, z. B. https://example.com (leer = .github/app.json)'
+        required: false
+        default: ''
+        type: string
+      versionName:
+        description: 'Version, z. B. 1.0.0 (leer = .github/app.json)'
+        required: false
+        default: ''
+        type: string
+      versionCode:
+        description: 'Ganze Zahl, muss bei jedem Release wachsen (leer = .github/app.json)'
+        required: false
+        default: ''
+        type: string
+      iconUrl:
+        description: 'Direkter https-Link auf ein quadratisches PNG (leer = .github/icon.png)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Icon aus dem Formular laden (optional)
+        if: inputs.iconUrl != ''
+        env:
+          ICON_URL: ${{ inputs.iconUrl }}
+        run: |
+          case "$ICON_URL" in
+            https://*) ;;
+            *) echo "::error::iconUrl muss mit https:// beginnen"; exit 1 ;;
+          esac
+          mkdir -p .github
+          curl -fsSL --max-time 30 --max-filesize 10485760 -o .github/icon.png -- "$ICON_URL" \
+            || { echo "::error::iconUrl konnte nicht geladen werden"; exit 1; }
+          case "$(file -b --mime-type .github/icon.png)" in
+            image/*) echo "Icon geladen" ;;
+            *) echo "::error::iconUrl liefert kein Bild (direkter Link auf eine PNG-Datei noetig)"; exit 1 ;;
+          esac
+
+      - name: Hinweis auf fehlende Konfiguration
+        run: |
+          for f in app.json icon.png; do
+            if [ ! -f ".github/$f" ]; then
+              echo "::warning::.github/$f fehlt - Standardwerte werden benutzt."
+            fi
+          done
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        env:
+          WEB_DIR: ${{ github.workspace }}
+          CONFIG_DIR: ${{ github.workspace }}/.github
+          OUT_DIR: ${{ github.workspace }}/output
+          W2A_APP_NAME: ${{ inputs.appName }}
+          W2A_APP_ID: ${{ inputs.appId }}
+          W2A_URL: ${{ inputs.url }}
+          W2A_VERSION_NAME: ${{ inputs.versionName }}
+          W2A_VERSION_CODE: ${{ inputs.versionCode }}
+          # Fester Schluessel (optional, siehe README). Leer = Debug-Schluessel.
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: node scripts/build.mjs
+
+      - name: APK hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: output/*.apk
+          if-no-files-found: error
