@@ -1,0 +1,45 @@
+{
+  "_help": "Werte unten anpassen. Schluessel, die mit _ beginnen, sind nur Notizen und werden ignoriert. Fehlende Schluessel nehmen die Standardwerte aus defaults/app.json.",
+
+  "_appName": "Name unter dem App-Symbol",
+  "appName": "Meine Web-App",
+
+  "_appId": "Eindeutiger Paketname, z. B. com.firma.meineapp (fuer jede App neu vergeben)",
+  "appId": "com.example.webapp",
+
+  "_version": "versionName sehen die Nutzer, versionCode muss bei jeder Veroeffentlichung groesser werden",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+
+  "_apkName": "Dateiname der APK ohne .apk (leer = aus appName)",
+  "apkName": "",
+
+  "_url": "Live-Adresse der Webseite, z. B. https://example.com (leer = Dateien aus diesem Repo einpacken)",
+  "url": "",
+
+  "_webDir": "Ordner mit der gebauten Webseite (leer = automatisch: dist, build, www, public, docs, dann Wurzel)",
+  "webDir": "example-site",
+
+  "_buildCommand": "Wird vor dem Einpacken ausgefuehrt, z. B. npm ci && npm run build (dann webDir auf dist setzen)",
+  "buildCommand": "",
+
+  "allowCleartext": true,
+
+  "_allowNavigation": "Hosts, die die App selbst oeffnen darf. Andere Links oeffnen den Browser. Die Adresse aus url wird automatisch ergaenzt. Platzhalter wie *.example.com gehen",
+  "allowNavigation": ["127.0.0.1", "localhost", "10.0.2.2"],
+
+  "_permissions": "Zusaetzliche Android-Berechtigungen, z. B. [\"CAMERA\", \"ACCESS_FINE_LOCATION\"]",
+  "permissions": [],
+
+  "_orientation": "default, portrait oder landscape",
+  "orientation": "default",
+
+  "_backgroundColor": "Farbe fuer App-Hintergrund und Standard-Icon, z. B. #4f46e5",
+  "backgroundColor": "#4f46e5",
+
+  "_splashColor": "Farbe des Startbildschirms (leer = wie backgroundColor). Das Icon steht in der Mitte",
+  "splashColor": "",
+
+  "_offlinePage": "Bei url: Seite 'Keine Verbindung' mit Knopf 'Erneut versuchen' anzeigen, wenn die Seite nicht laedt",
+  "offlinePage": true
+}
