@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web2APK – Beispiel</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #0e1117; color: #e6e9ef; min-height: 100vh;
+  }
+  header { padding: 28px 24px 8px; max-width: 1080px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 6px 0 0; color: #8b93a7; font-size: 14px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: #161b25; border: 1px solid #242c3b; border-radius: 14px; padding: 20px; min-width: 0; }
+  label { display: block; font-size: 13px; color: #9aa3b7; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid #2c3547;
+    background: #0f141d; color: #e6e9ef; font: inherit; font-size: 14px;
+  }
+  textarea { min-height: 150px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .row > div { flex: 1 1 160px; min-width: 0; }
+  .row > div.wide { flex: 2 1 260px; }
+  input[type=file] { max-width: 100%; }
+  input[type=color] { flex: 0 0 auto; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 6px; }
+  .tab { flex: 1; padding: 9px; text-align: center; border-radius: 9px; border: 1px solid #2c3547; background: #0f141d; color: #9aa3b7; cursor: pointer; font-size: 14px; }
+  .tab.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: #c8cede; }
+  .check input { width: 16px; height: 16px; }
+  input[type=color] { width: 48px; height: 38px; padding: 2px; border-radius: 9px; border: 1px solid #2c3547; background: #0f141d; cursor: pointer; }
+  .actions { margin-top: 20px; }
+  button.primary {
+    width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #4f46e5; color: #fff;
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  button.primary:disabled { opacity: .55; cursor: wait; }
+  .msg { margin-top: 12px; font-size: 13px; min-height: 18px; white-space: pre-wrap; word-break: break-word; }
+  .msg.err { color: #ff7b7b; }
+  .msg.ok { color: #6ee7a0; }
+  .warn { color: #ffcf70; font-size: 13px; margin-top: 10px; }
+  .preview-wrap { display: flex; flex-direction: column; align-items: center; }
+  .phone {
+    width: 260px; height: 500px; border-radius: 34px; border: 10px solid #222a38;
+    background: #fff; overflow: hidden; position: relative; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    display: flex; flex-direction: column;
+  }
+  .phone .bar { height: 22px; background: #dbe1ec; flex: 0 0 auto; }
+  .phone .screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px; text-align: center; overflow: hidden; }
+  .phone .screen img.icon { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .phone .screen .name { color: #1b2230; font-weight: 700; font-size: 17px; word-break: break-word; }
+  .phone .screen .sub { color: #667085; font-size: 12px; word-break: break-all; }
+  .preview-note { color: #8b93a7; font-size: 12px; margin-top: 12px; text-align: center; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Web2APK</h1>
+  <p>Webseite oder HTML in eine installierbare, signierte Android-App (APK) verwandeln – Beispielprojekt.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs">
+      <button type="button" class="tab active" data-mode="url">Website-URL</button>
+      <button type="button" class="tab" data-mode="html">HTML einfügen</button>
+    </div>
+
+    <div id="urlBox">
+      <label for="url">Adresse der Webseite</label>
+      <input type="url" id="url" placeholder="https://example.org" value="https://example.org">
+    </div>
+    <div id="htmlBox" class="hidden">
+      <label for="html">HTML-Inhalt (wird offline als Datei in die App gepackt)</label>
+      <textarea id="html" spellcheck="false"></textarea>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="appName">App-Name</label>
+        <input type="text" id="appName" maxlength="60" placeholder="Meine App">
+      </div>
+      <div>
+        <label for="packageName">Paketname</label>
+        <input type="text" id="packageName" maxlength="100" placeholder="com.example.meineseite">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="color">Akzentfarbe</label>
+        <input type="color" id="color" value="#4f46e5">
+      </div>
+      <div>
+        <label for="orientation">Ausrichtung</label>
+        <select id="orientation">
+          <option value="auto">Automatisch</option>
+          <option value="portrait">Hochformat</option>
+          <option value="landscape">Querformat</option>
+        </select>
+      </div>
+      <div class="wide">
+        <label for="iconFile">Icon (PNG, optional)</label>
+        <input type="file" id="iconFile" accept="image/png">
+      </div>
+    </div>
+
+    <label class="check"><input type="checkbox" id="fullscreen"> Vollbild (Statusleiste ausblenden)</label>
+
+    <div class="actions">
+      <button type="button" class="primary" id="buildBtn">APK erstellen</button>
+      <div class="msg" id="msg"></div>
+      <div class="warn hidden" id="warn"></div>
+    </div>
+  </section>
+
+  <aside class="preview-wrap">
+    <div class="phone">
+      <div class="bar"></div>
+      <div class="screen">
+        <img class="icon" id="previewIcon" alt="">
+        <div class="name" id="previewName">Meine App</div>
+        <div class="sub" id="previewSub">https://example.org</div>
+      </div>
+    </div>
+    <div class="preview-note">Vorschau (grobe Darstellung)</div>
+  </aside>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let mode = 'url';
+  let iconDataUrl = '';
+
+  function defaultPackage(host) {
+    const clean = host.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase();
+    const parts = clean.split('.').filter(Boolean).reverse().map((p) => p.replace(/[^a-z0-9]/g, '') || 'app');
+    if (parts.length < 2) parts.push('app');
+    return parts.join('.') + '.web2apk';
+  }
+
+  function updatePreview() {
+    const name = $('appName').value.trim() || 'Meine App';
+    $('previewName').textContent = name;
+    const sub = mode === 'url' ? ($('url').value.trim() || 'https://…') : 'Lokale HTML-Datei';
+    $('previewSub').textContent = sub;
+    $('previewIcon').src = iconDataUrl || makeIconUrl($('color').value);
+  }
+
+  function makeIconUrl(hex) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 192;
+    const ctx = c.getContext('2d');
+    const r = 42;
+    ctx.fillStyle = hex;
+    ctx.beginPath();
+    ctx.roundRect(10, 10, 172, 172, r);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(96, 96, 40, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(56, 96); ctx.lineTo(136, 96);
+    ctx.moveTo(96, 56); ctx.lineTo(96, 136);
+    ctx.stroke();
+    return c.toDataURL('image/png');
+  }
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      $('urlBox').classList.toggle('hidden', mode !== 'url');
+      $('htmlBox').classList.toggle('hidden', mode !== 'html');
+      updatePreview();
+    });
+  });
+
+  $('url').addEventListener('input', () => {
+    if (!$('appName').dataset.touched) {
+      try {
+        const u = new URL($('url').value);
+        $('appName').value = u.hostname.replace(/^www\./, '');
+        $('packageName').value = defaultPackage(u.hostname);
+      } catch {}
+    }
+    updatePreview();
+  });
+  ['appName', 'packageName'].forEach((id) => {
+    $(id).addEventListener('input', () => { if (id === 'appName') $('appName').dataset.touched = '1'; updatePreview(); });
+  });
+  $('color').addEventListener('input', updatePreview);
+  $('iconFile').addEventListener('change', () => {
+    const file = $('iconFile').files[0];
+    if (!file) { iconDataUrl = ''; updatePreview(); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      iconDataUrl = typeof reader.result === 'string' && reader.result.startsWith('data:image/png;') ? reader.result : '';
+      updatePreview();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function setMsg(text, cls) {
+    const el = $('msg');
+    el.textContent = text || '';
+    el.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  $('buildBtn').addEventListener('click', async () => {
+    const btn = $('buildBtn');
+    btn.disabled = true;
+    setMsg('APK wird gebaut… das dauert ein paar Sekunden.');
+    try {
+      const payload = {
+        mode,
+        url: $('url').value,
+        html: $('html').value,
+        appName: $('appName').value,
+        packageName: $('packageName').value,
+        color: $('color').value,
+        orientation: $('orientation').value,
+        fullscreen: $('fullscreen').checked,
+        iconDataUrl,
+      };
+      const res = await fetch('/api/build', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        let msg = 'Fehler beim Bauen.';
+        try { msg = (await res.json()).error || msg; } catch {}
+        setMsg(msg, 'err');
+        return;
+      }
+      const blob = await res.blob();
+      const name = decodeURIComponent(res.headers.get('X-Apk-Filename') || 'app.apk');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      setMsg('Fertig: ' + name + ' (' + (blob.size / 1024).toFixed(0) + ' KB) wurde heruntergeladen. Datei aufs Handy kopieren und installieren.', 'ok');
+    } catch (err) {
+      setMsg('Netzwerkfehler: ' + err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  fetch('/api/status').then((r) => r.json()).then((s) => {
+    if (!s.ready) {
+      $('warn').textContent = 'Hinweis: Build-Werkzeuge fehlen (' + s.missing.join(', ') + '). Der Build schlägt fehl, bis sie in toolchain/ liegen.';
+      $('warn').classList.remove('hidden');
+    }
+  }).catch(() => {});
+
+  updatePreview();
+</script>
+</body>
+</html>
